@@ -18,6 +18,7 @@ func init() {
 	registerRefreshLead("bedrock-mantle", func() Authenticator { return NewBedrockMantleAuthenticator() })
 	registerRefreshLead("devin", func() Authenticator { return NewDevinAuthenticator() })
 	registerRefreshLead("meta", func() Authenticator { return NewMetaAuthenticator() })
+	registerRefreshLead("google-ultra", func() Authenticator { return NewGoogleUltraAuthenticator() })
 }
 
 func registerRefreshLead(provider string, factory func() Authenticator) {

@@ -31,6 +31,7 @@ func newDefaultAuthManager() *sdkAuth.Manager {
 		sdkAuth.NewBedrockMantleAuthenticator(),
 		sdkAuth.NewDevinAuthenticator(),
 		sdkAuth.NewMetaAuthenticator(),
+		sdkAuth.NewGoogleUltraAuthenticator(),
 	)
 }
 
