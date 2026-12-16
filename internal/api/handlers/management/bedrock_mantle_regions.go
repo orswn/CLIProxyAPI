@@ -81,6 +81,17 @@ func applyMantleSetupRegions(storage *bedrockmantle.Storage, raw string) error {
 	return nil
 }
 
+func rootAuthFileField(path string) string {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return ""
+	}
+	if idx := strings.Index(path, "."); idx >= 0 {
+		return strings.TrimSpace(path[:idx])
+	}
+	return path
+}
+
 func normalizeMantleRegionPatch(fields map[string]json.RawMessage) (bool, error) {
 	changed := false
 	for key, raw := range fields {
