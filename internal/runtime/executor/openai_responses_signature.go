@@ -39,6 +39,14 @@ func dedupeOpenAIResponsesInputItemIDsDoc(ctx context.Context, provider string, 
 	return true
 }
 
+func dedupeOpenAIResponsesInputItemIDsDocWithItems(ctx context.Context, provider string, doc *ojson.Doc, inputItems []ojson.Result) []ojson.Result {
+	inputItems, duplicates := helps.DedupeResponsesInputItemIDsDocWithItems(doc, inputItems)
+	if duplicates > 0 {
+		helps.LogWithRequestID(ctx).Debugf("%s: dropped %d duplicate input item id(s)", provider, duplicates)
+	}
+	return inputItems
+}
+
 func openaiResponsesReasoningSummaryIsEmpty(summary ojson.Result) bool {
 	if !summary.Exists() || summary.Type == ojson.Null {
 		return true

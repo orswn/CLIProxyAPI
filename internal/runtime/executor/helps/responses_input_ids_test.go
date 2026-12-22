@@ -66,3 +66,26 @@ func TestDedupeResponsesInputItemIDsKeepsRepeatedCallIDs(t *testing.T) {
 		t.Fatalf("call_id = %q, want call_1", got)
 	}
 }
+
+func TestDedupeResponsesInputItemIDsDocWithItems(t *testing.T) {
+	dup := `{"model":"m","input":[{"type":"message","id":"msg_5","content":"a"},{"type":"message","id":"msg_5","content":"b"}]}`
+	doc := ojson.NewDoc([]byte(dup))
+	items, duplicates := DedupeResponsesInputItemIDsDocWithItems(doc, doc.Get("input").Array())
+	if duplicates != 1 || items != nil {
+		t.Fatalf("duplicates = %d, items nil = %v; want 1 and nil", duplicates, items == nil)
+	}
+	if ojson.GetBytes(doc.Bytes(), "input.1.id").Exists() {
+		t.Fatalf("duplicate id kept: %s", doc.Bytes())
+	}
+
+	clean := `{"model":"m","input":[{"type":"message","id":"msg_1","content":"a"},{"type":"message","id":"msg_2","content":"b"}]}`
+	doc = ojson.NewDoc([]byte(clean))
+	cached := doc.Get("input").Array()
+	items, duplicates = DedupeResponsesInputItemIDsDocWithItems(doc, cached)
+	if duplicates != 0 || len(items) != len(cached) {
+		t.Fatalf("clean payload changed: duplicates = %d, items = %d", duplicates, len(items))
+	}
+	if string(doc.Bytes()) != clean {
+		t.Fatalf("clean payload rewritten: %s", doc.Bytes())
+	}
+}

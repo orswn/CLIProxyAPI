@@ -134,9 +134,7 @@ func (e *CodexExecutor) ExecuteStream(ctx context.Context, auth *cliproxyauth.Au
 	}
 	replayScope.persistent = persistent
 	inputItems, _ = sanitizeOpenAIResponsesReasoningEncryptedContentWithCompatModelAndBaseURLItemsDocWithItems(ctx, "codex executor", doc, inputItems, isCompat, targetModel, baseURL)
-	if dedupeOpenAIResponsesInputItemIDsDoc(ctx, "codex executor", doc) {
-		inputItems = nil
-	}
+	inputItems = dedupeOpenAIResponsesInputItemIDsDocWithItems(ctx, "codex executor", doc, inputItems)
 
 	isCompactionSummary := codexCompactionSummaryFromContext(ctx)
 	sessionInstructions, errSession := helps.PrepareCodexSessionInstructions(ctx, doc, req, opts, nil, nil, isCompactionSummary)

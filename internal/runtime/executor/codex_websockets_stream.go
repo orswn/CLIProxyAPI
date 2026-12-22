@@ -1058,9 +1058,7 @@ func (e *CodexWebsocketsExecutor) prepareCodexWebsocketStream(ctx context.Contex
 	}
 	replayScope.persistent = persistent
 	inputItems, _ = sanitizeOpenAIResponsesReasoningEncryptedContentWithCompatModelAndBaseURLItemsDocWithItems(ctx, "codex websockets executor", doc, inputItems, isCompat, targetModel, baseURL)
-	if dedupeOpenAIResponsesInputItemIDsDoc(ctx, "codex websockets executor", doc) {
-		inputItems = nil
-	}
+	inputItems = dedupeOpenAIResponsesInputItemIDsDocWithItems(ctx, "codex websockets executor", doc, inputItems)
 
 	httpURL := strings.TrimSuffix(baseURL, "/") + "/responses"
 	wsURL, err := buildCodexResponsesWebsocketURL(httpURL)
