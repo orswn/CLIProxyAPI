@@ -44,6 +44,46 @@ func DedupeResponsesInputItemIDsDoc(doc *ojson.Doc) int {
 	return duplicates
 }
 
+// DedupeResponsesInputItemIDsDocWithItems is DedupeResponsesInputItemIDsDoc for
+// callers that hold the parsed input items. It scans the cached items and reads
+// the document input only when it must rewrite it. It returns nil items after a
+// rewrite, so callers parse the new input again.
+func DedupeResponsesInputItemIDsDocWithItems(doc *ojson.Doc, inputItems []ojson.Result) ([]ojson.Result, int) {
+	if doc == nil {
+		return inputItems, 0
+	}
+	if inputItems != nil && !responsesInputItemsHaveDuplicateIDs(inputItems) {
+		return inputItems, 0
+	}
+	duplicates := DedupeResponsesInputItemIDsDoc(doc)
+	if duplicates == 0 {
+		return inputItems, 0
+	}
+	return nil, duplicates
+}
+
+func responsesInputItemsHaveDuplicateIDs(items []ojson.Result) bool {
+	if len(items) < 2 {
+		return false
+	}
+	seen := make(map[string]struct{}, len(items))
+	for _, item := range items {
+		itemID := item.Get("id")
+		if itemID.Type != ojson.String {
+			continue
+		}
+		id := itemID.String()
+		if id == "" {
+			continue
+		}
+		if _, exists := seen[id]; exists {
+			return true
+		}
+		seen[id] = struct{}{}
+	}
+	return false
+}
+
 func dedupeResponsesInputItems(input ojson.Result) ([]byte, int) {
 	if !input.IsArray() {
 		return nil, 0
