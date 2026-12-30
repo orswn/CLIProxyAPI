@@ -35,6 +35,10 @@ func TestNewResponsesRegistry_RegistersStandardPairsAndStaysIsolated(t *testing.
 
 	defaultReg := builtin.Registry()
 	for _, source := range []sdktranslator.Format{sdktranslator.FormatClaude, sdktranslator.FormatOpenAI, sdktranslator.FormatGemini} {
+		// Bedrock Mantle registers a global Claude to Responses translator.
+		if source == sdktranslator.FormatClaude {
+			continue
+		}
 		if defaultReg.HasRequestTransformer(source, sdktranslator.FormatOpenAIResponse) ||
 			defaultReg.HasStreamResponseTransformer(source, sdktranslator.FormatOpenAIResponse) ||
 			defaultReg.HasNonStreamResponseTransformer(source, sdktranslator.FormatOpenAIResponse) ||
