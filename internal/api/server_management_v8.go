@@ -9,7 +9,7 @@ import (
 	coreauth "github.com/router-for-me/CLIProxyAPI/v8/sdk/cliproxy/auth"
 )
 
-// registerManagementV8Routes defines the v8 contract independently of v0.
+// registerManagementV8Routes registers the built-in management API.
 // Configuration paths mirror the v8 YAML tree; operational routes use its groups.
 func (s *Server) registerManagementV8Routes() {
 	const prefix = "/v8/management"
@@ -72,6 +72,10 @@ func (s *Server) registerManagementV8Routes() {
 	v8.GET("/credentials/siwc/status", s.mgmt.GetSIWCStatus)
 	v8.GET("/oauth/status", s.mgmt.GetAuthStatus)
 	v8.DELETE("/oauth/session", s.mgmt.CancelAuthSession)
+	v8.GET("/bedrock-mantle-auth-url", s.mgmt.RequestBedrockMantleToken)
+	v8.GET("/bedrock-mantle-choices", s.mgmt.GetBedrockMantleChoices)
+	v8.POST("/bedrock-mantle-select", s.mgmt.SelectBedrockMantleTarget)
+	v8.POST("/bedrock-mantle-key", s.mgmt.AddBedrockMantleKey)
 
 	v8.GET("/plugins", s.mgmt.ListPlugins)
 	v8.DELETE("/plugins/:id", s.mgmt.DeletePlugin)
@@ -80,6 +84,7 @@ func (s *Server) registerManagementV8Routes() {
 	v8.GET("/plugins/:id/quota", s.mgmt.GetPluginQuota)
 	v8.POST("/plugins/:id/quota", s.mgmt.FetchPluginQuota)
 	v8.DELETE("/plugins/:id/quota", s.mgmt.ResetPluginQuota)
+	v8.POST("/plugins/:id/models/refresh", s.mgmt.RefreshPluginModels)
 	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodHead} {
 		v8.Handle(method, "/plugin-routes/:id/*subpath", s.mgmt.InvokePluginManagementRoute)
 	}
