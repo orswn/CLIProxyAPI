@@ -20,7 +20,7 @@ const mantleProvider = bedrockmantle.ProviderType
 // RequestBedrockMantleToken starts the IAM Identity Center device flow.
 //
 // Query: start_url, sso_region, prefix, region, role_arn, or auth_file for reauthentication.
-// Poll /get-auth-status for completion and /bedrock-mantle-choices for account/role selection.
+// Poll /oauth/status for completion and /bedrock-mantle-choices for account/role selection.
 func (h *Handler) RequestBedrockMantleToken(c *gin.Context) {
 	ctx := PopulateAuthContext(context.Background(), c)
 
